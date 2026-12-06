@@ -45,4 +45,12 @@ class EstudianteController extends Controller
 
         return response()->json($estudiante);
     }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $estudiante = Estudiante::findOrFail($id);
+        $estudiante->delete();
+
+        return response()->json(null, 204);
+    }
 }
