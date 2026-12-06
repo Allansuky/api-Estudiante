@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "API de estudiantes - CRUD",
+    "description": "Ejecuta las solicitudes en orden. Crear guarda el ID y Actualizar conserva el número de cuenta y correo para evitar duplicados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "estudianteId", "value": "" },
+    { "key": "numeroCuenta", "value": "" },
+    { "key": "correo", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Listar estudiantes",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/estudiantes" }
+    },
+    {
+      "name": "2. Crear estudiante",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const identificador = Date.now().toString();", "pm.collectionVariables.set('numeroCuenta', identificador);", "pm.collectionVariables.set('correo', 'estudiante' + identificador + '@example.test');"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Estudiante creado', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('estudianteId', pm.response.json().id);"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"numero_cuenta\": \"{{numeroCuenta}}\",\n  \"nombre\": \"Ana López\",\n  \"correo\": \"{{correo}}\",\n  \"fecha_nacimiento\": \"2000-05-15\"\n}" },
+        "url": "{{baseUrl}}/api/estudiantes"
+      }
+    },
+    {
+      "name": "3. Consultar estudiante",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/estudiantes/{{estudianteId}}" }
+    },
+    {
+      "name": "4. Actualizar estudiante",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"numero_cuenta\": \"{{numeroCuenta}}\",\n  \"nombre\": \"Ana María López\",\n  \"correo\": \"{{correo}}\",\n  \"fecha_nacimiento\": \"2000-05-15\"\n}" },
+        "url": "{{baseUrl}}/api/estudiantes/{{estudianteId}}"
+      }
+    },
+    {
+      "name": "5. Eliminar estudiante de prueba",
+      "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/estudiantes/{{estudianteId}}" }
+    },
+    {
+      "name": "6. Comprobar eliminación",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/estudiantes/{{estudianteId}}" }
+    }
+  ]
+}
